@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оригами Журавлик</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .product-card {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .product-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+        }
+
+        .gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .main-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #f5f5f5;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wishlist-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .wishlist-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .thumbnails {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .thumbnail {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            background: #f5f5f5;
+        }
+
+        .thumbnail.active {
+            border-color: #3b82f6;
+        }
+
+        .thumbnail:hover {
+            border-color: #3b82f6;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .badge-handmade {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .badge-instock {
+            background: #10b981;
+            color: white;
+        }
+
+        .product-title {
+            font-size: 32px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stars {
+            color: #fbbf24;
+            font-size: 20px;
+        }
+
+        .reviews-count {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .description {
+            color: #6b7280;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .price {
+            font-size: 32px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .color-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .color-label {
+            font-size: 14px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .colors {
+            display: flex;
+            gap: 12px;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: #3b82f6;
+        }
+
+        .color-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 18px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .selected-color-name {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .quantity-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quantity-label {
+            font-size: 14px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            color: #374151;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .qty-value {
+            font-size: 18px;
+            font-weight: 500;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #111827;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1f2937;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(17, 24, 39, 0.2);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #111827;
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .product-details {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            color: #6b7280;
+        }
+
+        .detail-value {
+            color: #111827;
+            font-weight: 500;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1f2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .product-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .product-card {
+                padding: 20px;
+            }
+
+            .product-title {
+                font-size: 24px;
+            }
+
+            .price {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="product-card">
+        <div class="product-container">
+            <div class="gallery">
+                <div class="main-image">
+                    <img id="mainImage" src="https://www.origamiway.com/wp-content/uploads/2024/02/crane-origami-39.jpg" alt="Оригами журавлик">
+                    <button class="wishlist-btn">♡</button>
+                </div>
+                <div class="thumbnails">
+                    <div class="thumbnail active" onclick="changeImage(0)">
+                        <img src="https://www.origamiway.com/wp-content/uploads/2024/02/crane-origami-39.jpg" alt="Белый журавлик">
+                    </div>
+                    <div class="thumbnail" onclick="changeImage(1)">
+                        <img src="https://avatars.mds.yandex.net/i?id=e93450a09fe1d4b993644544dc5672dcbc5c6f0b-10471668-images-thumbs&n=13" alt="Розовый журавлик">
+                    </div>
+                    <div class="thumbnail" onclick="changeImage(2)">
+                        <img src="https://www.origamiway.com/wp-content/uploads/2024/02/crane-origami-39.jpg" alt="Синий журавлик">
+                    </div>
+                    <div class="thumbnail" onclick="changeImage(3)">
+                        <img src="https://avatars.mds.yandex.net/i?id=e93450a09fe1d4b993644544dc5672dcbc5c6f0b-10471668-images-thumbs&n=13" alt="Разноцветные журавлики">
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-info">
+                <div class="badges">
+                    <span class="badge badge-handmade">Ручная работа</span>
+                    <span class="badge badge-instock">В наличии</span>
+                </div>
+
+                <h1 class="product-title">Оригами Журавлик</h1>
+
+                <div class="rating">
+                    <span class="stars">★★★★★</span>
+                    <span class="reviews-count">(127 отзывов)</span>
+                </div>
+
+                <p class="description">
+                    Изысканный журавлик из дизайнерской бумаги, выполненный в технике оригами.
+                    Каждая фигурка создается вручную с особой тщательностью и любовью.
+                    Идеальный подарок или элемент декора для вашего дома. По японской традиции
+                    журавлик символизирует удачу, долголетие и исполнение желаний.
+                </p>
+
+                <div class="price">450 ₽</div>
+
+                <div class="color-section">
+                    <span class="color-label">Цвет:</span>
+                    <div class="colors">
+                        <div class="color-option selected" style="background: #FFFFFF; border: 1px solid #e5e7eb;" data-color="Белый" onclick="selectColor(this)"></div>
+                        <div class="color-option" style="background: #FFC0CB;" data-color="Розовый" onclick="selectColor(this)"></div>
+                        <div class="color-option" style="background: #87CEEB;" data-color="Голубой" onclick="selectColor(this)"></div>
+                        <div class="color-option" style="background: #98D8C8;" data-color="Мятный" onclick="selectColor(this)"></div>
+                        <div class="color-option" style="background: #E6E6FA;" data-color="Лавандовый" onclick="selectColor(this)"></div>
+                        <div class="color-option" style="background: #FFDAB9;" data-color="Персиковый" onclick="selectColor(this)"></div>
+                    </div>
+                    <span class="selected-color-name" id="selectedColor">Белый</span>
+                </div>
+
+                <div class="quantity-section">
+                    <span class="quantity-label">Количество:</span>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="decreaseQty()">−</button>
+                        <span class="qty-value" id="quantity">1</span>
+                        <button class="qty-btn" onclick="increaseQty()">+</button>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn btn-primary" onclick="addToCart()">
+                        <span>🛒</span>
+                        <span>Добавить в корзину</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="buyNow()">
+                        Купить сейчас
+                    </button>
+                </div>
+
+                <div class="product-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Материал:</span>
+                        <span class="detail-value">Дизайнерская бумага</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Размер:</span>
+                        <span class="detail-value">15 × 15 см</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Доставка:</span>
+                        <span class="detail-value">2-5 дней</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const images = [
+            'https://www.origamiway.com/wp-content/uploads/2024/02/crane-origami-39.jpg',
+            'https://avatars.mds.yandex.net/i?id=e93450a09fe1d4b993644544dc5672dcbc5c6f0b-10471668-images-thumbs&n=13',
+            'https://www.origamiway.com/wp-content/uploads/2024/02/crane-origami-39.jpg',
+            'https://avatars.mds.yandex.net/i?id=e93450a09fe1d4b993644544dc5672dcbc5c6f0b-10471668-images-thumbs&n=13'
+        ];
+
+        function changeImage(index) {
+            document.getElementById('mainImage').src = images[index];
+            document.querySelectorAll('.thumbnail').forEach((thumb, i) => {
+                thumb.classList.toggle('active', i === index);
+            });
+        }
+
+        function selectColor(element) {
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('selectedColor').textContent = element.dataset.color;
+        }
+
+        let qty = 1;
+        function increaseQty() {
+            qty++;
+            document.getElementById('quantity').textContent = qty;
+        }
+
+        function decreaseQty() {
+            if (qty > 1) {
+                qty--;
+                document.getElementById('quantity').textContent = qty;
+            }
+        }
+
+        function addToCart() {
+            showToast('Товар добавлен в корзину');
+        }
+
+        function buyNow() {
+            showToast('Переход к оформлению заказа');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        document.querySelector('.wishlist-btn').addEventListener('click', function() {
+            this.textContent = this.textContent === '♡' ? '♥' : '♡';
+            showToast('Добавлено в избранное');
+        });
+    </script>
+</body>
+</html>
